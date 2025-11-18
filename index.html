@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesozoic Minds</title>
+
+
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(90deg, #F3DF7C, #F49E52 );
+            min-height: 100vh;
+            color: #242424;
+            overflow-x: hidden;
+        }
+
+        .container {
+             padding: 30px
+        }
+        
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 60px 20px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 10em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .dino-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+
+        .dino-card {
+            background:#64beff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+            animation: fadeInUp 0.6s ease backwards;
+        }
+
+       
+        .dino-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+
+        .dino-info {
+            padding: 25px;
+        }
+
+        .dino-name {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: rgb(255, 255, 255);
+            stroke-width: 2px;
+            -webkit-text-stroke: #000000;
+            margin-bottom: 10px;
+        }
+
+        .dino-period {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #F16055;
+            color: white;
+            border-radius: 15px;
+            font-size: 0.85em;
+            margin-bottom: 15px;
+        }
+
+        .dino-description {
+            color: #ffffff;
+            font-weight: bold;
+            -webkit-text-stroke: #000000;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .dino-stats {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 15px;
+            border-top: 2px solid #ffffff;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #ffffff;
+            text-transform: uppercase;
+        }
+
+        .timeline-section {
+            background: #F3DF7C;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 0 auto 40px;
+            margin-top: -80px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            opacity: 0;
+            transform: translateY(80px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            pointer-events: none;
+        }
+
+        .timeline-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .timeline-section h2 {
+            color: #131625;
+            margin-bottom: 10px;
+            font-size: 3em;
+            text-align: center;
+        }
+
+        .timeline-subtitle {
+            text-align: center;
+            font-size: 30px;
+            color: #ffffff;
+        }
+        
+       
+        .period-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 23px;
+        }
+
+        .period-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 18px;
+            padding: 25px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.3s ease, border 0.3s ease, background 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .period-card:hover {
+            transform: translateY(-8px);
+            border-color: rgb(138, 140, 74);
+        }
+
+        .period-card.active {
+            background-color: lightseagreen;
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 15px 35px rgba(102, 234, 201, 0.5);
+        }
+
+        .period-title {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .period-years {
+            font-size: 1em;
+            opacity: 0.5;
+            margin-bottom: 10px;
+        }
+
+        .dino-section {
+            background: #F16055;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .dino-section-subtitle {
+            color: #ffffff;
+            margin-bottom: 30px;
+        }
+
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: translateX(-50%) scale(0.9); }
+            50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+            100% { opacity: 0.4; transform: translateX(-50%) scale(0.9); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-8px); }
+            60% { transform: translateY(-4px); }
+        }
+
+      
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 5em;
+            }
+            .dino-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+
+
+</head>
+<body>
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <h1><strong>Mesozoic Minds</strong></h1>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="timeline-section" id="timelineSection">
+            <h2>🕐 Mesozoic Time Periods</h2>
+            <p class="timeline-subtitle"><strong>Select a time period</strong></p>
+            <div class="period-cards">
+                <div class="period-card" data-period="Triassic">
+                    <div class="period-title">Triassic</div>
+                    <div class="period-years">252-201 million years ago</div>
+                    <p>Birth of dinosaurs and first large herbivores.</p>
+                </div>
+                <div class="period-card" data-period="Jurassic">
+                    <div class="period-title">Jurassic</div>
+                    <div class="period-years">201-145 million years ago</div>
+                    <p>Golden age of giants and lush forests.</p>
+                </div>
+                <div class="period-card" data-period="Cretaceous">
+                    <div class="period-title">Cretaceous</div>
+                    <div class="period-years">145-66 million years ago</div>
+                    <p>Diverse ecosystems and iconic apex predators.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dino-section" id="dinoSection">
+            <h2 id="dinoSectionTitle">Select a time period to explore its dinosaurs</h2>
+            <p class="dino-section-subtitle">Tap a card above to instantly filter the creatures that ruled that era.</p>
+            <div class="empty-message" id="emptyMessage">
+            </div>
+            <div class="dino-grid" id="dinoGrid"></div>
+        </div>
+    </div>
+
+
+
+
+
+    <script>
+        const dinosaurs = [
+            {
+                name: "Tyrannosaurus Rex",
+                period: "Cretaceous",
+                emoji: "🦖",
+                description: "The 'Tyrant Lizard King' was one of the largest land predators, with powerful jaws and tiny arms.",
+                length: "12m",
+                weight: "8 tons",
+                diet: "Carnivore"
+            },
+            {
+                name: "Triceratops",
+                period: "Cretaceous",
+                emoji: "🦏",
+                description: "A large herbivore with three horns and a bony frill, one of the last dinosaurs to exist.",
+                length: "9m",
+                weight: "6 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Brachiosaurus",
+                period: "Jurassic",
+                emoji: "🦕",
+                description: "One of the tallest dinosaurs, with a long neck that allowed it to reach high vegetation.",
+                length: "25m",
+                weight: "50 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Velociraptor",
+                period: "Cretaceous",
+                emoji: "🦅",
+                description: "A small, intelligent predator with sharp claws and feathers, known for its pack hunting behavior.",
+                length: "2m",
+                weight: "15kg",
+                diet: "Carnivore"
+            },
+            {
+                name: "Stegosaurus",
+                period: "Jurassic",
+                emoji: "🦎",
+                description: "Known for the distinctive plates along its back and spikes on its tail for defense.",
+                length: "9m",
+                weight: "5 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Spinosaurus",
+                period: "Cretaceous",
+                emoji: "🐊",
+                description: "The largest known carnivorous dinosaur, with a sail-like structure on its back and semi-aquatic lifestyle.",
+                length: "15m",
+                weight: "7 tons",
+                diet: "Carnivore"
+            },
+            {
+                name: "Allosaurus",
+                period: "Jurassic",
+                emoji: "🦴",
+                description: "A large predator with sharp teeth and claws, one of the top predators of the Jurassic period.",
+                length: "12m",
+                weight: "2 tons",
+                diet: "Carnivore"
+            },
+            {
+                name: "Diplodocus",
+                period: "Jurassic",
+                emoji: "🦕",
+                description: "One of the longest dinosaurs with an extremely long neck and tail, feeding on low-lying plants.",
+                length: "27m",
+                weight: "15 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Ankylosaurus",
+                period: "Cretaceous",
+                emoji: "🛡️",
+                description: "A heavily armored dinosaur with a club-like tail, built like a living tank.",
+                length: "8m",
+                weight: "6 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Pteranodon",
+                period: "Cretaceous",
+                emoji: "🦅",
+                description: "A flying reptile with a wingspan up to 7 meters, though not technically a dinosaur.",
+                length: "6m",
+                weight: "25kg",
+                diet: "Carnivore"
+            },
+            {
+                name: "Coelophysis",
+                period: "Triassic",
+                emoji: "🦖",
+                description: "One of the earliest known dinosaurs, a small, agile predator from the Triassic period.",
+                length: "3m",
+                weight: "20kg",
+                diet: "Carnivore"
+            },
+            {
+                name: "Plateosaurus",
+                period: "Triassic",
+                emoji: "🦕",
+                description: "One of the first large herbivorous dinosaurs, a precursor to the giant sauropods.",
+                length: "10m",
+                weight: "4 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Eoraptor",
+                period: "Triassic",
+                emoji: "🦖",
+                description: "One of the earliest known dinosaurs, a small bipedal predator with sharp teeth.",
+                length: "1m",
+                weight: "10kg",
+                diet: "Carnivore"
+            },
+            {
+                name: "Herrerasaurus",
+                period: "Triassic",
+                emoji: "🦖",
+                description: "An early theropod dinosaur, one of the first large carnivorous dinosaurs.",
+                length: "4m",
+                weight: "350kg",
+                diet: "Carnivore"
+            },
+            {
+                name: "Staurikosaurus",
+                period: "Triassic",
+                emoji: "🦖",
+                description: "A small, early carnivorous dinosaur from Brazil, one of the oldest known dinosaurs.",
+                length: "2m",
+                weight: "30kg",
+                diet: "Carnivore"
+            },
+            {
+                name: "Riojasaurus",
+                period: "Triassic",
+                emoji: "🦕",
+                description: "A large herbivorous sauropodomorph with a long neck and tail.",
+                length: "10m",
+                weight: "8 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Mussaurus",
+                period: "Triassic",
+                emoji: "🦕",
+                description: "A small herbivorous dinosaur known from eggs and hatchlings, meaning 'mouse lizard'.",
+                length: "3m",
+                weight: "70kg",
+                diet: "Herbivore"
+            },
+            {
+                name: "Massospondylus",
+                period: "Triassic",
+                emoji: "🦕",
+                description: "A medium-sized herbivore with a long neck, one of the most common early dinosaurs.",
+                length: "4m",
+                weight: "200kg",
+                diet: "Herbivore"
+            },
+            {
+                name: "Thecodontosaurus",
+                period: "Triassic",
+                emoji: "🦕",
+                description: "One of the first dinosaurs to be discovered, a small herbivorous dinosaur.",
+                length: "2m",
+                weight: "25kg",
+                diet: "Herbivore"
+            },
+            {
+                name: "Saturnalia",
+                period: "Triassic",
+                emoji: "🦕",
+                description: "A small, early sauropodomorph dinosaur with a flexible neck.",
+                length: "1.5m",
+                weight: "10kg",
+                diet: "Herbivore"
+            },
+            {
+                name: "Efraasia",
+                period: "Triassic",
+                emoji: "🦕",
+                description: "A medium-sized herbivorous dinosaur with a long tail and small head.",
+                length: "6m",
+                weight: "500kg",
+                diet: "Herbivore"
+            },
+            {
+                name: "Liliensternus",
+                period: "Triassic",
+                emoji: "🦖",
+                description: "A medium-sized carnivorous dinosaur with sharp claws and teeth.",
+                length: "5m",
+                weight: "200kg",
+                diet: "Carnivore"
+            },
+            {
+                name: "Apatosaurus",
+                period: "Jurassic",
+                emoji: "🦕",
+                description: "A massive sauropod with a long neck and whip-like tail, formerly known as Brontosaurus.",
+                length: "23m",
+                weight: "20 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Camarasaurus",
+                period: "Jurassic",
+                emoji: "🦕",
+                description: "A large sauropod with a boxy head and strong limbs, one of the most common Jurassic dinosaurs.",
+                length: "18m",
+                weight: "20 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Ceratosaurus",
+                period: "Jurassic",
+                emoji: "🦖",
+                description: "A medium-sized predator with a distinctive horn on its snout and bony ridges.",
+                length: "6m",
+                weight: "1 ton",
+                diet: "Carnivore"
+            },
+            {
+                name: "Dilophosaurus",
+                period: "Jurassic",
+                emoji: "🦖",
+                description: "A large carnivore with two crests on its head, one of the earliest large predators.",
+                length: "7m",
+                weight: "400kg",
+                diet: "Carnivore"
+            },
+            {
+                name: "Compsognathus",
+                period: "Jurassic",
+                emoji: "🦖",
+                description: "One of the smallest known dinosaurs, a chicken-sized predator with long legs.",
+                length: "1m",
+                weight: "3kg",
+                diet: "Carnivore"
+            },
+            {
+                name: "Archaeopteryx",
+                period: "Jurassic",
+                emoji: "🦅",
+                description: "The famous 'first bird' with both dinosaur and bird features, showing the link between dinosaurs and birds.",
+                length: "0.5m",
+                weight: "1kg",
+                diet: "Carnivore"
+            },
+            {
+                name: "Megalosaurus",
+                period: "Jurassic",
+                emoji: "🦖",
+                description: "The first dinosaur to be scientifically described, a large carnivorous theropod.",
+                length: "9m",
+                weight: "1.5 tons",
+                diet: "Carnivore"
+            },
+            {
+                name: "Camptosaurus",
+                period: "Jurassic",
+                emoji: "🦕",
+                description: "A medium-sized herbivore with a beak-like mouth, related to Iguanodon.",
+                length: "7m",
+                weight: "800kg",
+                diet: "Herbivore"
+            },
+            {
+                name: "Kentrosaurus",
+                period: "Jurassic",
+                emoji: "🦎",
+                description: "A smaller relative of Stegosaurus with spikes along its back and tail.",
+                length: "5m",
+                weight: "1 ton",
+                diet: "Herbivore"
+            },
+            {
+                name: "Mamenchisaurus",
+                period: "Jurassic",
+                emoji: "🦕",
+                description: "A sauropod with an extremely long neck, one of the longest necks of any dinosaur.",
+                length: "25m",
+                weight: "14 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Parasaurolophus",
+                period: "Cretaceous",
+                emoji: "🦏",
+                description: "A hadrosaur with a distinctive long, curved crest that may have been used for communication.",
+                length: "10m",
+                weight: "3 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Corythosaurus",
+                period: "Cretaceous",
+                emoji: "🦏",
+                description: "A duck-billed dinosaur with a helmet-like crest on its head.",
+                length: "9m",
+                weight: "4 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Edmontosaurus",
+                period: "Cretaceous",
+                emoji: "🦏",
+                description: "A large hadrosaur with a flat head and thousands of teeth for grinding plants.",
+                length: "13m",
+                weight: "4 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Iguanodon",
+                period: "Cretaceous",
+                emoji: "🦕",
+                description: "One of the first dinosaurs discovered, a large herbivore with thumb spikes.",
+                length: "10m",
+                weight: "3 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Deinonychus",
+                period: "Cretaceous",
+                emoji: "🦅",
+                description: "A fast, intelligent predator with a large sickle claw on each foot, inspiring Velociraptor in Jurassic Park.",
+                length: "3m",
+                weight: "80kg",
+                diet: "Carnivore"
+            },
+            {
+                name: "Carnotaurus",
+                period: "Cretaceous",
+                emoji: "🦖",
+                description: "A fast-running predator with distinctive bull-like horns above its eyes.",
+                length: "8m",
+                weight: "1.5 tons",
+                diet: "Carnivore"
+            },
+            {
+                name: "Giganotosaurus",
+                period: "Cretaceous",
+                emoji: "🦖",
+                description: "One of the largest carnivorous dinosaurs, even larger than T-Rex, from South America.",
+                length: "13m",
+                weight: "8 tons",
+                diet: "Carnivore"
+            },
+            {
+                name: "Argentinosaurus",
+                period: "Cretaceous",
+                emoji: "🦕",
+                description: "One of the largest dinosaurs ever discovered, a massive sauropod from Argentina.",
+                length: "35m",
+                weight: "70 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Therizinosaurus",
+                period: "Cretaceous",
+                emoji: "🦕",
+                description: "A bizarre herbivorous theropod with enormous claws, long neck, and pot belly.",
+                length: "10m",
+                weight: "5 tons",
+                diet: "Herbivore"
+            },
+            {
+                name: "Dromaeosaurus",
+                period: "Cretaceous",
+                emoji: "🦅",
+                description: "A small, agile predator with a large claw on each foot, giving the dromaeosaur family its name.",
+                length: "2m",
+                weight: "15-35kg",
+                diet: "Carnivore"
+            }, 
+
+            {
+                name: "Maip Macrothorax",
+                period: "Cretaceous",
+                emoji: "🦅",
+                description: "The real life 'IndoRaptor' from Jurassic World: Fallen Kingdom (2018)",
+                length: "5m",
+                weight: "5 tons",
+                diet: "Carnivore"
+            }
+
+        ];
+
+        let selectedPeriod = null;
+
+        const dinoGrid = document.getElementById('dinoGrid');
+        const emptyMessage = document.getElementById('emptyMessage');
+        const dinoSectionTitle = document.getElementById('dinoSectionTitle');
+        const dinoSection = document.getElementById('dinoSection');
+        const timelineSection = document.getElementById('timelineSection');
+        const periodCards = document.querySelectorAll('.period-card');
+
+        function renderDinosaurs(filteredDinosaurs = []) {
+            dinoGrid.innerHTML = '';
+
+            if (filteredDinosaurs.length === 0) {
+                emptyMessage.style.display = 'block';
+                return;
+            }
+
+            emptyMessage.style.display = 'none';
+
+            filteredDinosaurs.forEach(dino => {
+                const card = document.createElement('div');
+                card.className = 'dino-card';
+                card.setAttribute('data-period', dino.period);
+                card.innerHTML = `
+                    <div class="dino-info">
+                        <div class="dino-name">${dino.name}</div>
+                        <span class="dino-period">${dino.period}</span>
+                        <p class="dino-description">${dino.description}</p>
+                        <div class="dino-stats">
+                            <div class="stat">
+                                <div class="stat-value">${dino.length}</div>
+                                <div class="stat-label">Length</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">${dino.weight}</div>
+                                <div class="stat-label">Weight</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">${dino.diet}</div>
+                                <div class="stat-label">Diet</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('mouseenter', function() {
+                    this.style.transition = 'all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                });
+
+                dinoGrid.appendChild(card);
+            });
+        }
+
+        function handlePeriodSelection(period, card) {
+            selectedPeriod = period;
+            periodCards.forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+
+            const filtered = dinosaurs.filter(dino => dino.period === period);
+            dinoSectionTitle.textContent = `${period} Dinosaurs`;
+            renderDinosaurs(filtered);
+            dinoSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Event Listeners
+        periodCards.forEach(card => {
+            card.addEventListener('click', () => handlePeriodSelection(card.dataset.period, card));
+        });
+
+        const timelineObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    timelineSection.classList.add('visible');
+                    observer.disconnect();
+                }
+            });
+        }, { threshold: 0.3 });
+
+        timelineObserver.observe(timelineSection);
+
+        // Initialize
+        renderDinosaurs([]);
+    </script>
+</body>
+</html>
